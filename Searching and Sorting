@@ -1,0 +1,64 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <string>
+#include <chrono> 
+using namespace std;
+struct Student {  
+    int id; 
+    string name;   
+    float cgpa; 
+}; 
+void display(const vector<Student>& s) {  
+    cout << "\nID\tName\tCGPA\n";  
+    for (auto &x : s)    
+        cout << x.id << "\t" << x.name << "\t" << x.cgpa << "\n"; 
+}
+int linearSearch(const vector<Student>& s, int id) { 
+    for (int i = 0; i < (int)s.size(); i++)  
+        if (s[i].id == id) return i; 
+    return -1; 
+} 
+int binarySearch(const vector<Student>& s, int id) {      
+    int l = 0, r = (int)s.size() - 1; 
+    while(l <= r){ 
+        int m = (l + r) / 2;    
+        if(s[m].id == id) return m;   
+        if(s[m].id < id) l = m + 1;   
+        else r = m - 1;    
+    }
+    return -1; 
+}
+int main() { 
+    vector<Student> s;    
+    int n; 
+    cout << "Enter number of students: ";    
+    cin >> n;  
+    for(int i = 0; i < n; i++) {   
+        Student x; 
+        cout << "Enter ID Name CGPA: "; 
+        cin >> x.id >> x.name >> x.cgpa; 
+        s.push_back(x);    
+    }
+    cout << "\nOriginal records:";  
+    display(s);    
+    int key;  
+    cout << "\nEnter ID to search: ";   
+    cin >> key;
+    int pos = linearSearch(s, key);     
+    cout << (pos != -1 ? "Linear Search: Record Found\n" : "Linear Search: Record Not Found\n");    
+    sort(s.begin(), s.end(), [](Student a, Student b){
+        return a.id < b.id; }); 
+    cout << "\nSorted by ID:";  
+ 
+    display(s);    
+    pos = binarySearch(s, key);    
+    cout << (pos != -1 ? "Binary Search: Record Found\n" : "Binary Search: Record Not Found\n");
+    sort(s.begin(), s.end(), [](Student a, Student b){
+        return a.name < b.name; });
+    cout << "\nSorted by Name:"; 
+    display(s);     
+    sort(s.begin(), s.end(), [](Student a, Student b){ 
+        return a.cgpa > b.cgpa; }); 
+    cout << "\nSorted by CGPA (Descending):"; 
+}
