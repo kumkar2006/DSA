@@ -1,0 +1,168 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *left, *right;
+};
+
+struct Node* createNode(int data) {
+    struct Node* newNode = (struct Node*)malloc(sizeof(struct Node));
+    newNode->data = data;
+    newNode->left = newNode->right = NULL;
+    return newNode;
+}
+
+// a. Insert
+struct Node* insert(struct Node* root, int data) {
+    if (root == NULL)
+        return createNode(data);
+    if (data < root->data)
+        root->left = insert(root->left, data);
+    else if (data > root->data)
+        root->right = insert(root->right, data);
+    return root;
+}
+
+// b. Search
+struct Node* search(struct Node* root, int key) {
+    if (root == NULL || root->data == key)
+        return root;
+    if (key < root->data)
+        return search(root->left, key);
+    return search(root->right, key);
+}
+
+// c. Mirror Image
+void mirror(struct Node* root) {
+    if (root == NULL)
+        return;
+    mirror(root->left);
+    mirror(root->right);
+    struct Node* temp = root->left;
+    root->left = root->right;
+    root->right = temp;
+}
+
+// d. Display (Inorder Traversal)
+void displayInorder(struct Node* root) {
+    if (root == NULL)
+        return;
+    displayInorder(root->left);
+    printf("%d ", root->data);
+    displayInorder(root->right);
+}
+
+// e. Display Level-wise (BFS using array queue)
+void displayLevelWise(struct Node* root) {
+    if (root == NULL) {
+        printf("Tree is empty.\n");
+        return;
+    }
+    struct Node* queue[100];
+    int front = 0, rear = 0;
+    queue[rear++] = root;
+
+    while (front < rear) {
+        int levelSize = rear - front;
+        for (int i = 0; i < levelSize; i++) {
+            struct Node* curr = queue[front++];
+            printf("%d ", curr->data);
+            if (curr->left != NULL)
+                queue[rear++] = curr->left;
+            if (curr->right != NULL)
+                queue[rear++] = curr->right;
+        }
+        printf("\n");
+    }
+}
+
+// Helper for Delete: find minimum value node
+struct Node* findMin(struct Node* node) {
+    while (node && node->left != NULL)
+        node = node->left;
+    return node;
+}
+
+// f. Delete
+struct Node* deleteNode(struct Node* root, int key) {
+    if (root == NULL)
+        return root;
+
+    if (key < root->data)
+        root->left = deleteNode(root->left, key);
+    else if (key > root->data)
+        root->right = deleteNode(root->right, key);
+    else {
+        // Node with one child or no child
+        if (root->left == NULL) {
+            struct Node* temp = root->right;
+            free(root);
+            return temp;
+        } else if (root->right == NULL) {
+            struct Node* temp = root->left;
+            free(root);
+            return temp;
+        }
+        // Node with two children: get inorder successor
+        struct Node* temp = findMin(root->right);
+        root->data = temp->data;
+        root->right = deleteNode(root->right, temp->data);
+    }
+    return root;
+}
+
+int main() {
+    struct Node* root = NULL;
+    int choice, val;
+
+    do {
+        printf("\n--- BST MENU ---\n");
+        printf("1. Insert\n2. Search\n3. Mirror Image\n4. Display (Inorder)\n");
+        printf("5. Display Level-wise\n6. Delete\n0. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                printf("Enter value to insert: ");
+                scanf("%d", &val);
+                root = insert(root, val);
+                break;
+            case 2:
+                printf("Enter value to search: ");
+                scanf("%d", &val);
+                if (search(root, val) != NULL)
+                    printf("%d found in BST.\n", val);
+                else
+                    printf("%d not found.\n", val);
+                break;
+            case 3:
+                mirror(root);
+                printf("Tree mirrored successfully.\n");
+                break;
+            case 4:
+                printf("Inorder Display: ");
+                displayInorder(root);
+                printf("\n");
+                break;
+            case 5:
+                printf("Level-wise Display:\n");
+                displayLevelWise(root);
+                break;
+            case 6:
+                printf("Enter value to delete: ");
+                scanf("%d", &val);
+                root = deleteNode(root, val);
+                printf("Delete operation completed.\n");
+                break;
+            case 0:
+                printf("Exiting...\n");
+                break;
+            default:
+                printf("Invalid choice!\n");
+        }
+    } while (choice != 0);
+
+    return 0;
+}
